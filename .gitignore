@@ -20,6 +20,7 @@ Generated and compiled files
 /build/
 /cmake-build-*/
 compile_commands.json
+/flatpak/
 
 # CMake and packaging output
 /.ninja_deps

@@ -4002,8 +4002,8 @@ bool Style::drawFrameLineEditPrimitive(const QStyleOption *option, QPainter *pai
         }
     }
 
-    // make sure there is enough room to render frame
-    if (rect.height() < 2 * Metrics::LineEdit_FrameWidth + option->fontMetrics.height()) {
+    // The URL navigator paints breadcrumbs separately, so its frame needs no text padding.
+    if (rect.height() < 2 * Metrics::LineEdit_FrameWidth + option->fontMetrics.height() && !(widget && widget->inherits("KUrlNavigator"))) {
         const auto &background = palette.color(QPalette::Base);
 
         painter->setPen(Qt::NoPen);
@@ -4428,6 +4428,10 @@ bool Style::drawPanelButtonCommandPrimitive(const QStyleOption *option, QPainter
     bool visualFocus = activeFocus && option->state & QStyle::State_KeyboardFocusChange && (widget == nullptr || widget->focusProxy() == nullptr);
     bool hovered = option->state & QStyle::State_MouseOver;
     bool down = option->state & QStyle::State_Sunken;
+    // KIO initializes the breadcrumb option from QWidget, which omits the button's pressed state.
+    if (widget && widget->inherits("KDEPrivate::KUrlNavigatorButtonBase")) {
+        down |= static_cast<const QPushButton *>(widget)->isDown();
+    }
     bool checked = option->state & QStyle::State_On;
     bool flat = false;
     bool hasMenu = false;
